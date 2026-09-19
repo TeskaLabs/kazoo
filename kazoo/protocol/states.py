@@ -131,6 +131,11 @@ EVENT_TYPE_MAP = {
 }
 
 
+# The zxid of a watch event when the server does not supply one
+# (old servers, or events that do not carry a zxid).
+NO_ZXID = -1
+
+
 class WatchedEvent(NamedTuple):
     """A change on ZooKeeper that a Watcher is able to respond to.
 
@@ -166,8 +171,6 @@ class WatchedEvent(NamedTuple):
         returned by old servers that do not support this feature.
 
     """
-
-    NO_ZXID = -1
 
     type: EventType
     state: KeeperState

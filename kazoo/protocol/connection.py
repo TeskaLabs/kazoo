@@ -55,6 +55,7 @@ from kazoo.protocol.states import (
     Callback,
     CLOSED_STATES,
     KeeperState,
+    NO_ZXID,
     WatchedEvent,
     EVENT_TYPE_MAP,
     WatcherType,
@@ -468,7 +469,7 @@ class ConnectionHandler:
         return watchers
 
     def _read_watch_event(
-        self, buffer: bytes, offset: int, zxid: int = WatchedEvent.NO_ZXID
+        self, buffer: bytes, offset: int, zxid: int = NO_ZXID
     ) -> None:
         client = self.client
         watch, offset = Watch.deserialize(buffer, offset)

@@ -68,6 +68,7 @@ from kazoo.protocol.states import (
     EventType,
     KazooState,
     KeeperState,
+    NO_ZXID,
     WatchedEvent,
     AddWatchMode,
     WatcherType,
@@ -586,9 +587,7 @@ class KazooClient:
         self._persistent_watchers = defaultdict(set)
         self._persistent_recursive_watchers = defaultdict(set)
 
-        ev = WatchedEvent(
-            EventType.NONE, self._state, None, zxid=WatchedEvent.NO_ZXID
-        )
+        ev = WatchedEvent(EventType.NONE, self._state, None, zxid=NO_ZXID)
         for watch in watchers:
             self.handler.dispatch_callback(Callback("watch", watch, (ev,)))
 
