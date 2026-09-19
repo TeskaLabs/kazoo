@@ -1364,7 +1364,6 @@ class TestClient:
         event.wait(1)
         assert event.is_set() is True
 
-
     @pytest.mark.zk_version(">=3.9")
     def test_remove_data_watch_leaves_persistent_watch(self, zkclient):
         """Test that removing a data watch leaves a persistent watch intact."""

@@ -496,8 +496,9 @@ class ConnectionHandler:
 
         # Strip the chroot if needed
         path = client.unchroot(path)
-        ev = WatchedEvent(EVENT_TYPE_MAP[watch.type], client._state, path,
-                          zxid)
+        ev = WatchedEvent(
+            EVENT_TYPE_MAP[watch.type], client._state, path, zxid
+        )
 
         # Last check to ignore watches if we've been stopped
         if client._stopped.is_set():
