@@ -1,8 +1,13 @@
 """Kazoo State and Event objects"""
-from collections import namedtuple
+
+from __future__ import annotations
+
+from enum import Enum, IntEnum
+from typing import Any, Callable, Iterable, NamedTuple
 
 
-class KazooState(object):
+# This is a (str, Enum) for backwards compatibility.
+class KazooState(str, Enum):
     """High level connection state values
 
     States inspired by Netflix Curator.
@@ -33,7 +38,8 @@ class KazooState(object):
     LOST = "LOST"
 
 
-class KeeperState(object):
+# This is a (str, Enum) for backwards compatibility.
+class KeeperState(str, Enum):
     """Zookeeper State
 
     Represents the Zookeeper state. Watch functions will receive a
@@ -70,7 +76,15 @@ class KeeperState(object):
     EXPIRED_SESSION = "EXPIRED_SESSION"
 
 
-class EventType(object):
+CLOSED_STATES = (
+    KeeperState.EXPIRED_SESSION,
+    KeeperState.AUTH_FAILED,
+    KeeperState.CLOSED,
+)
+
+
+# This is a (str, Enum) for backwards compatibility.
+class EventType(str, Enum):
     """Zookeeper Event
 
     Represents a Zookeeper event. Events trigger watch functions which
@@ -117,8 +131,12 @@ EVENT_TYPE_MAP = {
 }
 
 
-class WatchedEvent(namedtuple("WatchedEvent",
-                              ("type", "state", "path", "zxid"))):
+# The zxid of a watch event when the server does not supply one
+# (old servers, or events that do not carry a zxid).
+NO_ZXID = -1
+
+
+class WatchedEvent(NamedTuple):
     """A change on ZooKeeper that a Watcher is able to respond to.
 
     The :class:`WatchedEvent` includes exactly what happened, the
@@ -154,10 +172,13 @@ class WatchedEvent(namedtuple("WatchedEvent",
 
     """
 
-    NO_ZXID = -1
+    type: EventType
+    state: KeeperState
+    path: str | None
+    zxid: int = NO_ZXID
 
 
-class Callback(namedtuple("Callback", ("type", "func", "args"))):
+class Callback(NamedTuple):
     """A callback that is handed to a handler for dispatch
 
     :param type: Type of the callback, currently is only 'watch'
@@ -166,15 +187,12 @@ class Callback(namedtuple("Callback", ("type", "func", "args"))):
 
     """
 
+    type: str
+    func: Callable[..., Any]
+    args: Iterable[Any]
 
-class ZnodeStat(
-    namedtuple(
-        "ZnodeStat",
-        "czxid mzxid ctime mtime version"
-        " cversion aversion ephemeralOwner dataLength"
-        " numChildren pzxid",
-    )
-):
+
+class ZnodeStat(NamedTuple):
     """A ZnodeStat structure with convenience properties
 
     When getting the value of a znode from Zookeeper, the properties for
@@ -232,53 +250,65 @@ class ZnodeStat(
 
     """
 
+    czxid: int
+    mzxid: int
+    ctime: int
+    mtime: int
+    version: int
+    cversion: int
+    aversion: int
+    ephemeralOwner: int
+    dataLength: int
+    numChildren: int
+    pzxid: int
+
     @property
-    def acl_version(self):
+    def acl_version(self) -> int:
         return self.aversion
 
     @property
-    def children_version(self):
+    def children_version(self) -> int:
         return self.cversion
 
     @property
-    def created(self):
+    def created(self) -> float:
         return self.ctime / 1000.0
 
     @property
-    def last_modified(self):
+    def last_modified(self) -> float:
         return self.mtime / 1000.0
 
     @property
-    def owner_session_id(self):
+    def owner_session_id(self) -> int | None:
         return self.ephemeralOwner or None
 
     @property
-    def creation_transaction_id(self):
+    def creation_transaction_id(self) -> int:
         return self.czxid
 
     @property
-    def last_modified_transaction_id(self):
+    def last_modified_transaction_id(self) -> int:
         return self.mzxid
 
     @property
-    def data_length(self):
+    def data_length(self) -> int:
         return self.dataLength
 
     @property
-    def children_count(self):
+    def children_count(self) -> int:
         return self.numChildren
 
 
-class AddWatchMode(object):
+class AddWatchMode(IntEnum):
     """Modes for use with :meth:`~kazoo.client.KazooClient.add_watch`
 
     .. attribute:: PERSISTENT
 
-        The watch is not removed when trigged.
+        The watch is not removed when triggered.
 
     .. attribute:: PERSISTENT_RECURSIVE
 
-        The watch is not removed when trigged, and applies to all
+        The watch is not removed when triggered, and applies to all
         paths underneath the supplied path as well.
     """
 
@@ -286,7 +316,7 @@ class AddWatchMode(object):
     PERSISTENT_RECURSIVE = 1
 
 
-class WatcherType(object):
+class WatcherType(IntEnum):
     """Watcher types for use with
     :meth:`~kazoo.client.KazooClient.remove_all_watches`
 
